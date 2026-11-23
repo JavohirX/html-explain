@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "html-explain: a Claude Code skill that writes HTML explainer pages"
+abstract: "Claude Code skill and Python scripts that turn a codebase, service or concept into a self-contained HTML explainer page written as a problem story, with D2/Mermaid diagrams per chapter and a cold-read test by a context-free model."
+authors:
+  - alias: JavohirX
+    website: "https://github.com/JavohirX"
+repository-code: "https://github.com/JavohirX/html-explain"
+url: "https://github.com/JavohirX/html-explain"
+license: MIT
+keywords:
+  - claude-code
+  - agent-skills
+  - documentation
+  - explainer
+  - html
+  - d2
+  - mermaid
+  - llm

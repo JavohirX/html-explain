@@ -1,0 +1,22 @@
+# html-explain
+
+> html-explain is an open-source Claude Code skill (SKILL.md + Python scripts) that writes self-contained HTML explainer pages. Each page teaches a codebase, service, integration or concept as a problem story (situation → problem → fix → next problem) with real numbers, one running example and a D2 or Mermaid diagram per chapter, then runs a "cold read" in which a context-free model reads each chapter to find gaps. MIT licensed, by JavohirX.
+
+Install: `git clone https://github.com/JavohirX/html-explain.git ~/.claude/skills/html-explain`, then `pip install beautifulsoup4 playwright` and put D2 on PATH. Invoke with `/html-explain` in Claude Code.
+
+## Docs
+
+- [README](https://github.com/JavohirX/html-explain/blob/main/README.md): what it does, pipeline, install, usage, FAQ
+- [SKILL.md](https://github.com/JavohirX/html-explain/blob/main/SKILL.md): the full rules Claude follows when writing a page
+
+## Scripts
+
+- [scripts/build.py](https://github.com/JavohirX/html-explain/blob/main/scripts/build.py): renders D2 diagrams, writes summaries from the plan, numbers items, rewrites the sidebar, writes index.html (the book)
+- [scripts/coldread.py](https://github.com/JavohirX/html-explain/blob/main/scripts/coldread.py): cold read via `claude -p`, 3 runs per chapter, Haiku by default
+- [scripts/check.py](https://github.com/JavohirX/html-explain/blob/main/scripts/check.py): Playwright screenshots
+- [scripts/pages.py](https://github.com/JavohirX/html-explain/blob/main/scripts/pages.py): shared helpers
+
+## Optional
+
+- [assets/template.html](https://github.com/JavohirX/html-explain/blob/main/assets/template.html): page skeleton
+- [assets/explainers.css](https://github.com/JavohirX/html-explain/blob/main/assets/explainers.css): design system
