@@ -175,10 +175,15 @@ sequenceDiagram
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>
   mermaid.initialize({startOnLoad: true, theme: 'base', securityLevel: 'strict',
-    themeVariables: {fontFamily: 'Open Sans, sans-serif', fontSize: '14px', primaryColor: '#F2EBDF',
-      primaryBorderColor: '#E4DACB', primaryTextColor: '#111111', lineColor: '#6B6358',
-      noteBkgColor: '#F2EBDF', noteBorderColor: '#E4DACB', actorBkg: '#F2EBDF', actorBorder: '#B4531A',
-      signalColor: '#111111', signalTextColor: '#111111', labelBoxBkgColor: '#F2EBDF'}});
+    themeVariables: document.documentElement.getAttribute('data-theme') === 'dark'
+      ? {darkMode: true, fontFamily: 'Open Sans, sans-serif', fontSize: '14px', primaryColor: '#303641',
+        primaryBorderColor: '#3F4756', primaryTextColor: '#DDE2EA', lineColor: '#A3ADBB',
+        noteBkgColor: '#303641', noteBorderColor: '#3F4756', actorBkg: '#303641', actorBorder: '#E8A27C',
+        signalColor: '#DDE2EA', signalTextColor: '#DDE2EA', labelBoxBkgColor: '#303641'}
+      : {fontFamily: 'Open Sans, sans-serif', fontSize: '14px', primaryColor: '#F2EBDF',
+        primaryBorderColor: '#E4DACB', primaryTextColor: '#111111', lineColor: '#6B6358',
+        noteBkgColor: '#F2EBDF', noteBorderColor: '#E4DACB', actorBkg: '#F2EBDF', actorBorder: '#B4531A',
+        signalColor: '#111111', signalTextColor: '#111111', labelBoxBkgColor: '#F2EBDF'}});
 </script>
 </body>
 </html>

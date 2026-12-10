@@ -35,6 +35,8 @@ With the skill installed, you ask Claude Code something like *"make an HTML page
 
 Pages for one project live in one folder and link to each other through a sidebar. `build.py` also writes `index.html`, a "book" that holds every page and the project map in a single file.
 
+Every page has a light theme (warm paper) and a dark one (cool slate, soft off-white text, no pure black or white). The page follows the system setting until the reader presses "Switch to dark / light" in the sidebar, and the choice is remembered. Diagrams follow the theme without being re-rendered: `build.py` warns about any diagram color that has no dark twin.
+
 ## How it works: the pipeline
 
 ```
@@ -107,7 +109,7 @@ The first test: the old chapter 1 of a project page framed five products as test
 ```
 SKILL.md              the rules Claude follows
 assets/template.html  page skeleton, with the plan block and the summary marker
-assets/explainers.css the design system (7 colors, 4 sizes, 2 weights, 3 fonts)
+assets/explainers.css the design system (7 colors, 4 sizes, 2 weights, 3 fonts), light and dark
 assets/explainers.js  answers in the page, reading place, Top button, the book
 assets/theme.d2       diagram classes
 assets/fonts/         fonts D2 embeds in diagrams

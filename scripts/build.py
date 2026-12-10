@@ -26,6 +26,11 @@ Usage:  python build.py <pages-folder> [--force]
 7. Writes index.html, the book: every page in one file, so moving between pages never reloads.
    Each page sits in a <template>; explainers.js swaps it in and opens it where the reader left it.
    map.json, when there is one, becomes the book's first page (checked by read_map()).
+
+Light and dark: every page (and the book) gets a one-line theme-boot script in its <head>, before the
+stylesheet, that sets <html data-theme> from the reader's choice or the system's before the first paint
+(theme_boot()). The dark colors live in explainers.css; check_dark() warns about a diagram color that has
+no dark twin there.
 """
 import html
 import json
@@ -250,6 +255,54 @@ def render(folder: Path, force: bool):
                   "Use fewer columns, smaller gaps, shorter labels (two lines), or split it.")
     if failed:
         sys.exit(f"{failed} diagram(s) failed")
+
+
+# ------------------------------------------------------------------------------------------
+# Light and dark. The theme is chosen before the first paint, or a dark-theme reader would see a
+# light flash on every page. explainers.js keeps it after that (the sidebar button, the system).
+# ------------------------------------------------------------------------------------------
+THEME_BOOT = ('<script id="theme-boot">(function(){var t=null;try{t=JSON.parse(localStorage.getItem("explainers:theme"))}'
+              'catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches'
+              '?"dark":"light";document.documentElement.setAttribute("data-theme",t)})();</script>')
+THEME_BOOT_RE = re.compile(r'<script id="theme-boot">.*?</script>', re.S)
+CSS_LINK = '<link rel="stylesheet" href="explainers.css">'
+
+
+def theme_boot(folder: Path):
+    for _, _, page in ordered_pages(folder):
+        text = page.read_text(encoding="utf-8")
+        if THEME_BOOT_RE.search(text):
+            new = THEME_BOOT_RE.sub(lambda m: THEME_BOOT, text, count=1)
+        elif CSS_LINK in text:
+            new = text.replace(CSS_LINK, THEME_BOOT + "\n" + CSS_LINK, 1)
+        else:
+            print(f"WARNING  {page.name}: no explainers.css link, so the theme-boot script isn't added")
+            continue
+        if new != text:
+            page.write_text(new, encoding="utf-8")
+            print(f"theme    {page.name}")
+
+
+# Colors D2 itself writes where a node has no class. They only appear on {class: empty} cells (opacity 0).
+D2_UNSEEN = {"#F7F8FE", "#0D32B2"}
+DIAGRAM_COLOR = re.compile(r'\b(fill|stroke)="(#[0-9A-Fa-f]{6})"')
+DARK_TWIN = re.compile(r'svg \[(fill|stroke)="(#[0-9A-Fa-f]{6})" i\]')
+
+
+def check_dark(folder: Path):
+    """Every fill and stroke a diagram uses needs a rule under "diagrams in dark" in explainers.css,
+    or that part of the picture stays light on a dark page."""
+    ddir = folder / "diagrams"
+    if not ddir.is_dir():
+        return
+    twins = {(a, c.upper()) for a, c in DARK_TWIN.findall((ASSETS / "explainers.css").read_text(encoding="utf-8"))}
+    for svg in sorted(ddir.glob("*.svg")):
+        body = re.sub(r"<style.*?</style>", "", svg.read_text(encoding="utf-8"), flags=re.S)
+        used = {(a, c.upper()) for a, c in DIAGRAM_COLOR.findall(body)}
+        for attr, color in sorted(used - twins):
+            if color not in D2_UNSEEN:
+                print(f"WARNING  {svg.name}: {attr} {color} has no dark twin in explainers.css "
+                      f'("diagrams in dark"), so it stays light in the dark theme')
 
 
 LEGACY_IMG = re.compile(r'<img src="diagrams/([\w-]+)\.svg" alt="([^"]*)">')
@@ -784,6 +837,7 @@ def bundle(folder: Path):
 <title>{title}</title>
 <!-- Written by build.py from the pages: edit the pages and map.json, never this file. -->
 {fonts}
+{THEME_BOOT}
 <link rel="stylesheet" href="explainers.css">
 <script src="explainers.js" defer></script>
 </head>
@@ -817,7 +871,9 @@ def main():
     sync_css(folder)
     render(folder, "--force" in sys.argv)
     inline(folder)
+    check_dark(folder)
     interactive(folder)
+    theme_boot(folder)
     color_pages(folder)
     summarize(folder)
     enumerate_pages(folder)

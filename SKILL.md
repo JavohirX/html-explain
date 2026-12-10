@@ -153,7 +153,13 @@ The user answers pages by number ("5-6-5 ok", "9-2 no") instead of quoting text,
 - **3 fonts, each with one job:** Unbounded for h1 and h2 only, Open Sans for all other text, Cousine for `<code>` only.
 - **Sharp corners everywhere.** No border-radius.
 - **No tiny decorative touches:** no accent bars on the edges of boxes or links, no pills, no colored tag backgrounds, no emoji. Emphasis comes from a filled `--tint` block, bold text, or position, and red only for what must never be missed.
-- **Light theme only.** Never reuse the project's app or brand theme.
+- **Two themes, light and dark, from the same tokens.** Never reuse the project's app or brand theme.
+  - Dark is the same system with twin values in `:root[data-theme="dark"]`: `--bg` #1E222A (cool slate) · `--surf` #262B34 · `--tint` #303641 · `--line` #3F4756 · `--text` #DDE2EA · `--muted` #A3ADBB · `--accent` #E8A27C (soft apricot) · `--red` #F28B9B · code #8DB6EE / #96CBA0 / #C3A5EA.
+  - The rules behind the values, for any new color: never pure black on pure white, in either theme. Dark text is a soft off-white at about 12:1 (light: 17:1). Every accent keeps 5:1 or more on every surface. Raised surfaces are lighter than the page.
+  - **The dark page is cool, never brown.** A first version used a warm brown-black page with an orange accent and it looked like rusting metal. The cool slate base is what makes the one warm accent look soft.
+  - The page follows the system until the reader presses "Switch to dark / light" in the sidebar panel; the choice is remembered. `build.py` adds a small `theme-boot` script to every page's `<head>` so the right theme is there before the first paint. Don't write it by hand.
+  - Components use the tokens and never a hard-coded color, so both themes follow. Diagram colors come from `theme.d2` and are mapped to dark twins in `explainers.css` ("diagrams in dark"). When you add or change a color in `theme.d2`, add or change its rule there; `build.py` warns about any diagram color without one.
+  - Check a page in both themes: `check.py page.html out` for light, `check.py page.html out --dark` for dark.
 
 **Layout:**
 - A **left sidebar** (sticky, against the window's left edge) holds everything clickable: the page list, "On this page" links, and optional page facts. The reading column holds only reading material. No buttons or tag clouds in the text.

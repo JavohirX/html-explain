@@ -5,8 +5,9 @@
      .answer-field (a free note) are answered in the page.
    - The page remembers where you were reading (the numbered block at the top of the screen) and which
      footnotes were open. "↑ Top" goes back up.
-   - The sidebar's panel: progress, "Copy for Claude", "Start over" (this page's answers) and
-     "Forget reading places" (every page's places and the map's state).
+   - The sidebar's panel: progress, "Copy for Claude", "Start over" (this page's answers),
+     "Switch to dark / light" and "Forget reading places" (every page's places and the map's state).
+   - Light or dark: the system's choice until the reader presses the button, then the reader's.
 
    In the book (index.html, <body data-book>, written by build.py)
    - Every page sits in a <template>. Moving between pages swaps the text in place: no reload. The
@@ -16,8 +17,8 @@
 
    Storage, all in localStorage, all under "explainers:":
    "<file>" one page's answers · "places" where each page was left · "map" the map's view, selection
-   and step · "last" the book's last page. Answers are stored by each option's text, so an edit of the
-   page never points an answer at the wrong option. */
+   and step · "last" the book's last page · "theme" "light" or "dark", only once the reader has chosen.
+   Answers are stored by each option's text, so an edit of the page never points an answer at the wrong option. */
 (function () {
   "use strict";
 
@@ -50,6 +51,30 @@
 
   var BOOK = document.body.hasAttribute("data-book");
   var side = document.querySelector("aside");
+
+  /* ================= theme: light or dark ================= */
+  /* The theme-boot script in each page's <head> (written by build.py) has already set <html data-theme> before the
+     first paint: the reader's choice, else the system's. This part does the same if that script is missing, follows
+     the system while the reader hasn't chosen, and runs the sidebar button. */
+  var systemDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var themeButton = null;
+  function chosenTheme() { var t = load("theme", null); return t === "light" || t === "dark" ? t : null; }
+  function theme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    if (themeButton) themeButton.textContent = t === "dark" ? "Switch to light" : "Switch to dark";
+  }
+  function switchTheme() {
+    var next = theme() === "dark" ? "light" : "dark";
+    keep("theme", next);
+    setTheme(next);
+    /* Mermaid paints its diagrams once, in the colors it started with: a reload repaints them, and the page returns to its place */
+    if (document.querySelector("pre.mermaid[data-processed]")) location.reload();
+  }
+  setTheme(chosenTheme() || (systemDark && systemDark.matches ? "dark" : "light"));
+  if (systemDark && systemDark.addEventListener) {
+    systemDark.addEventListener("change", function (e) { if (!chosenTheme()) setTheme(e.matches ? "dark" : "light"); });
+  }
 
   /* ================= answers: tests, questions, note fields ================= */
   function Answers(root, file, title, onChange) {
@@ -250,8 +275,12 @@
     panel.innerHTML = '<div class="own"><span class="eyebrow">Your answers</span><p class="progress"></p>' +
       '<div class="buttons"><button type="button" class="copy">Copy for Claude</button>' +
       '<button type="button" class="reset">Start over</button></div></div>' +
-      '<button type="button" class="forget">Forget reading places</button>';
+      '<div class="prefs"><button type="button" class="theme"></button>' +
+      '<button type="button" class="forget">Forget reading places</button></div>';
     side.appendChild(panel);
+    themeButton = panel.querySelector(".theme");
+    themeButton.addEventListener("click", switchTheme);
+    setTheme(theme());  /* writes the button's label */
     panel.querySelector(".copy").addEventListener("click", function () { if (answers) copy(answers.results(), this); });
     panel.querySelector(".reset").addEventListener("click", function () {
       if (answers && confirm("Clear every answer on this page?")) answers.reset();

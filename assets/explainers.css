@@ -23,6 +23,37 @@
   /* aliases so older markup keeps working */
   --t2:var(--muted);--t3:var(--muted);
 }
+/* Dark theme: the same colors, each with a twin chosen for a long read, not a first look.
+   The page is cool slate, never #000, and never brown: a brown-black page with an orange accent reads as rusting metal.
+   The cool base is what lets the one warm accent look soft instead of rusty. Text is a soft off-white, never #fff:
+   about 12:1 against the page (light theme: 17:1), enough to read all day without glare. Raised surfaces are lighter
+   than the page, the way light falls on a desk. The accent, red and code colors are lightened until each holds 5:1 or
+   more on every surface.
+   <html data-theme> is set before the first paint by the theme-boot script (build.py): the reader's choice from the
+   sidebar button, else the system's. */
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#1E222A;
+  --surf:#262B34;
+  --tint:#303641;
+  --line:#3F4756;
+  --text:#DDE2EA;
+  --muted:#A3ADBB;
+  --accent:#E8A27C;
+  --red:#F28B9B;
+  --code-kw:#8DB6EE;
+  --code-str:#96CBA0;
+  --code-num:#C3A5EA;
+  --right:#8FCB9B;
+  --done-fill:#213832;--done-line:#5BB5A0;
+  --now-fill:#3A3438;
+  /* twins of the diagram colors that have no page token (see "diagrams in dark" below) */
+  --dg-box-line:#4A5263;
+  --dg-edge:#C3CBD6;
+  --dg-teal-text:#6CC4AE;
+  --dg-blue-fill:#223349;--dg-blue-line:#7AAAE0;
+  --dg-bad-fill:#3F2A30;
+  --dg-zone-fill:#212C33;
+}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:'Open Sans',system-ui,-apple-system,sans-serif;
@@ -128,6 +159,28 @@ figure{margin:0;display:flex;flex-direction:column;gap:10px}
    shrunk only if wider than the box (build.py warns). On narrow screens they keep their size and scroll. */
 .fig-box > img,.fig-box > svg{display:block;margin-inline:auto;max-width:100%;height:auto}
 @media (max-width:900px){.fig-box > img,.fig-box > svg{max-width:none}}
+/* diagrams in dark: D2 writes its colors as fill/stroke attributes (the values in diagrams/_theme.d2), and any
+   CSS rule beats an attribute, so each theme color is mapped to its twin here, one rule per color. White and black
+   are left alone: D2 uses them in masks, where they mean "show" and "cut". A new color in _theme.d2 needs a rule
+   here: build.py warns about every diagram color without one. */
+:root[data-theme="dark"] svg [fill="#111111" i]{fill:var(--text)}
+:root[data-theme="dark"] svg [fill="#3F3A33" i]{fill:var(--dg-edge)}
+:root[data-theme="dark"] svg [fill="#1F6B5C" i]{fill:var(--dg-teal-text)}
+:root[data-theme="dark"] svg [fill="#B3261E" i]{fill:var(--red)}
+:root[data-theme="dark"] svg [fill="#B4531A" i]{fill:var(--accent)}
+:root[data-theme="dark"] svg [fill="#FFFDF9" i]{fill:var(--surf)}
+:root[data-theme="dark"] svg [fill="#F2EBDF" i]{fill:var(--tint)}
+:root[data-theme="dark"] svg [fill="#F7E6DA" i]{fill:var(--now-fill)}
+:root[data-theme="dark"] svg [fill="#E3EEE9" i]{fill:var(--done-fill)}
+:root[data-theme="dark"] svg [fill="#E4EBF2" i]{fill:var(--dg-blue-fill)}
+:root[data-theme="dark"] svg [fill="#F8E2DE" i]{fill:var(--dg-bad-fill)}
+:root[data-theme="dark"] svg [fill="#F4F8F6" i]{fill:var(--dg-zone-fill)}
+:root[data-theme="dark"] svg [stroke="#D8CCB9" i]{stroke:var(--dg-box-line)}
+:root[data-theme="dark"] svg [stroke="#3F3A33" i]{stroke:var(--dg-edge)}
+:root[data-theme="dark"] svg [stroke="#1F6B5C" i]{stroke:var(--done-line)}
+:root[data-theme="dark"] svg [stroke="#2F5D8A" i]{stroke:var(--dg-blue-line)}
+:root[data-theme="dark"] svg [stroke="#B3261E" i]{stroke:var(--red)}
+:root[data-theme="dark"] svg [stroke="#B4531A" i]{stroke:var(--accent)}
 pre.mermaid{margin:0;background:transparent;overflow-x:auto}
 /* charts (Chart.js, real data only): the box has a fixed height so the canvas can size itself; axis labels sit inside it */
 .chart{position:relative;width:100%;height:320px}
@@ -172,6 +225,7 @@ pre.code :is(.nf,.nc,.fm,.cmd){font-weight:700}
 .answer-note{width:100%;font:inherit;font-size:var(--s);color:var(--text);border:1px solid var(--line);background:var(--bg);padding:6px 8px;resize:vertical}
 .side .answers{display:flex;flex-direction:column;gap:8px;font-size:var(--s);position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 4px}  /* pinned to the sidebar's bottom: progress and copy stay in view */
 .side .answers .buttons{display:flex;flex-wrap:wrap;gap:6px}
+.side .answers .prefs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .side .answers button{font:inherit;font-size:var(--s);color:var(--text);background:var(--surf);border:1px solid var(--line);padding:4px 10px;cursor:pointer}
 .side .answers button:hover{border-color:var(--muted)}
 .side .answers .own[hidden]{display:none}
